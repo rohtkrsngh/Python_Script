@@ -1,0 +1,48 @@
+import os
+import shutil
+import re
+
+# Input report
+report_file = r"F:\Verification\Module\WFC_AUJUS_RTL_v3_0_1\prj_mspm\compile_order2.rpt"
+
+# Output folder
+output_dir = r"F:\Verification\Module\WFC_AUJUS_RTL_v3_0_1\prj_mspm\files_extracted"
+
+os.makedirs(output_dir, exist_ok=True)
+
+copied_files = set()
+
+with open(report_file, "r", encoding="utf-8", errors="ignore") as f:
+    for line in f:
+
+        # Skip lines not starting with an index number
+        if not re.match(r'^\d+\s+', line):
+            continue
+
+        # Check for Verilog or VHDL file type
+        if "Verilog" not in line and "VHDL" not in line:
+            continue
+
+        # Extract full path (starts with drive letter)
+        path_match = re.search(r'([A-Za-z]:[\\/].+)$', line.strip())
+
+        if path_match:
+            src_file = path_match.group(1)
+
+            if os.path.isfile(src_file):
+
+                dst_file = os.path.join(
+                    output_dir,
+                    os.path.basename(src_file)
+                )
+
+                # Avoid duplicate copies
+                if src_file not in copied_files:
+                    shutil.copy2(src_file, dst_file)
+                    copied_files.add(src_file)
+
+                    print(f"Copied: {os.path.basename(src_file)}")
+
+print("\nDone.")
+print(f"Total files copied: {len(copied_files)}")
+print(f"Output folder: {output_dir}")
